@@ -15,7 +15,7 @@
     <!-- MiSound settings (sub-page) -->
     <string name="misound_title">MiSound</string>
     <string name="misound_enabled_title">Включить MiSound</string>
-    <string name="misound_enabled_summary">Выводит басы на задний динамик для объёмного звука 2.1</string>
+    <string name="misound_enabled_summary">Басы на задний динамик (2.1)</string>
     <string name="misound_mode_title">Режим</string>
     <string name="misound_engine_title">Звуковой движок</string>
     <string name="misound_engine_classic">Bose Classic (Dolby 2.1)</string>
@@ -24,14 +24,14 @@
     <string name="misound_mode_intelligent">Усиление басов</string>
     <string name="misound_mode_standard">Чёткий голос</string>
     <string name="misound_3d_surround_title">3D-звук</string>
-    <string name="misound_3d_surround_summary">Включает обработку объёмного 3D-звука для стереоисточников</string>
+    <string name="misound_3d_surround_summary">3D-обработка для стерео</string>
 
     <string name="misound_cat_audio">Звуковой движок</string>
 
     <!-- Native 10-band Graphic Equalizer -->
     <string name="misound_cat_geq">Эквалайзер</string>
     <string name="misound_geq_enabled_title">Графический эквалайзер</string>
-    <string name="misound_geq_enabled_summary">10-полосный аппаратный эквалайзер активного движка</string>
+    <string name="misound_geq_enabled_summary">10-полосный аппаратный эквалайзер</string>
     <string name="misound_geq_preset_title">Пресет</string>
     <string name="misound_geq_custom_title">Настроить полосы эквалайзера</string>
     <string name="misound_geq_summary_flat">По умолчанию (0.0 дБ)</string>
@@ -57,7 +57,7 @@
     <string name="misound_dolby_dialog_summary">Повышает чёткость речи и вокала</string>
     <string name="misound_dolby_dialog_amount_title">Уровень усиления диалогов</string>
     <string name="misound_dolby_leveler_title">Выравнивание громкости</string>
-    <string name="misound_dolby_leveler_summary">Поддерживает стабильную громкость между треками</string>
+    <string name="misound_dolby_leveler_summary">Стабильная громкость</string>
     <string name="misound_dolby_leveler_amount_title">Сила выравнивания громкости</string>
     <string name="misound_dolby_virtual_bass_title">Виртуальный бас</string>
     <string name="misound_dolby_virtual_bass_summary">Психоакустическое усиление низких частот</string>
@@ -69,18 +69,18 @@
     <!-- Earpiece EQ (DynamicsProcessing pre-EQ on the speaker channels) -->
     <string name="eq_category_title">Эквалайзер разговорного динамика</string>
     <string name="eq_enabled_title">Включить эквалайзер разговорного динамика</string>
-    <string name="eq_enabled_summary">Применяет отдельный эквалайзер для каждого встроенного динамика</string>
+    <string name="eq_enabled_summary">Эквалайзер для встроенных динамиков</string>
     <string name="eq_apply_ear_title">Эквалайзер на верхнем динамике</string>
-    <string name="eq_apply_ear_summary">Применяет профиль верхнего (разговорного) динамика к его каналу</string>
+    <string name="eq_apply_ear_summary">Профиль верхнего динамика</string>
     <string name="eq_apply_bottom_title">Эквалайзер на нижнем динамике</string>
-    <string name="eq_apply_bottom_summary">Применяет профиль нижнего динамика к его каналу</string>
+    <string name="eq_apply_bottom_summary">Профиль нижнего динамика</string>
     <string name="eq_apply_back_title">Эквалайзер на заднем динамике (сабвуфере)</string>
-    <string name="eq_apply_back_summary">Применяет профиль сабвуфера к заднему динамику (требуется Bose Classic)</string>
-    <string name="eq_apply_back_requires_dolby">Требуется звуковой движок Bose Classic (Dolby 2.1)</string>
+    <string name="eq_apply_back_summary">Профиль сабвуфера (нужен Bose Classic)</string>
+    <string name="eq_apply_back_requires_dolby">Требуется Bose Classic (Dolby 2.1)</string>
     <string name="eq_auto_rotate_title">Следовать повороту экрана</string>
-    <string name="eq_auto_rotate_summary">Меняет профили местами (Л/П), когда экран перевёрнут</string>
+    <string name="eq_auto_rotate_summary">Менять профили Л/П при повороте</string>
     <string name="eq_auto_suspend_title">Отключать при использовании наушников</string>
-    <string name="eq_auto_suspend_summary">Приостанавливает эквалайзер, пока подключён проводной, USB или Bluetooth-звук</string>
+    <string name="eq_auto_suspend_summary">Пауза при проводном, USB или BT-аудио</string>
     <string name="eq_edit_earpiece">Изменить полосы верхнего динамика</string>
     <string name="eq_edit_bottom">Изменить полосы нижнего динамика</string>
     <string name="eq_edit_back">Изменить полосы заднего динамика (сабвуфера)</string>
@@ -94,25 +94,25 @@
     <!-- Per-output-device profiles (EarpieceEQ v0.21 route system) -->
     <string name="eq_output_title">Текущий выход</string>
     <string name="eq_output_clear_title">Забыть профиль этого выхода</string>
-    <string name="eq_output_clear_summary">Удаляет сохранённый эквалайзер для подключённого устройства</string>
-    <string name="eq_output_clear_message">Удалить сохранённый профиль для этого выхода? При следующем подключении будет использован плоский профиль с выключенной обработкой.</string>
+    <string name="eq_output_clear_summary">Удалить профиль этого устройства</string>
+    <string name="eq_output_clear_message">Удалить сохранённый профиль для этого выхода?</string>
     <string name="eq_output_clear_ok">Удалить</string>
     <string name="eq_output_cleared">Профиль удалён</string>
     <string name="eq_route_builtin">Встроенные динамики</string>
     <string name="eq_route_external">Внешний выход</string>
     <string name="eq_route_unknown">Не удалось определить выход</string>
-    <string name="eq_route_unknown_hint">Android не сообщил об одном конкретном медиавыходе, поэтому обработка и редактирование приостановлены. Выберите один выход в системных элементах управления мультимедиа.</string>
-    <string name="eq_route_paused_hint">Для внешних выходов обработка приостановлена. Переключитесь на встроенные динамики и отключите параметр «Отключать при использовании наушников», чтобы использовать настройки для каждого устройства.</string>
-    <string name="eq_route_active_hint">Изменения сохраняются только для этого устройства. Левый и правый каналы не меняются местами при повороте экрана. Новые устройства начинают с выключенной обработкой и плоским профилем.</string>
-    <string name="eq_route_weak_hint">У этого устройства нет уникального адреса, поэтому оно определяется по типу и названию. Устройства с одинаковыми названиями и пассивные проводные наушники могут использовать один общий профиль.</string>
+    <string name="eq_route_unknown_hint">Выход не определён. Выберите его в элементах мультимедиа.</string>
+    <string name="eq_route_paused_hint">Пауза для внешних выходов. Отключите «Отключать при использовании наушников».</string>
+    <string name="eq_route_active_hint">Только для этого устройства. Новые устройства начинаются плоскими и выключенными.</string>
+    <string name="eq_route_weak_hint">Определяется по типу и имени; похожие устройства могут делить профиль.</string>
 
     <!-- eSIM slot selection -->
     <string name="esim_settings_title">eSIM</string>
     <string name="esim_settings_summary">Выбор eSIM или физической SIM во втором слоте</string>
     <string name="esim_enable_title">Использовать eSIM</string>
-    <string name="esim_enable_summary">Во втором слоте используется eSIM вместо физической SIM-карты</string>
-    <string name="esim_unavailable_summary">Переключаемый слот eSIM сейчас недоступен</string>
+    <string name="esim_enable_summary">eSIM во втором слоте вместо физической SIM</string>
+    <string name="esim_unavailable_summary">Переключаемый слот eSIM недоступен</string>
     <string name="esim_in_use_title">eSIM используется</string>
-    <string name="esim_in_use_message">Отключите профиль eSIM в настройках SIM перед переходом на физическую SIM-карту</string>
+    <string name="esim_in_use_message">Отключите профиль eSIM перед переключением.</string>
     <string name="esim_switch_failed">Не удалось переключить второй слот SIM</string>
 </resources>
