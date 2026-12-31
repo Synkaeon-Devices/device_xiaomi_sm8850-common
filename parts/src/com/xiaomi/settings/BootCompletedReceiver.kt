@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.util.Log
 import java.util.concurrent.Executors
 import com.xiaomi.settings.battery.BypassChargingUtils
+import com.xiaomi.settings.battery.ChargingLimitUtils
 import com.xiaomi.settings.battery.ChargingThermalUtils
 import com.xiaomi.settings.esim.EsimSettingsActivity
 import com.xiaomi.settings.esim.EsimSlotController
@@ -67,8 +68,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
     private fun onLockedBootCompleted(context: Context) {
         // Touch
         TouchReportRateService.startService(context)
-        // Charging thermal cutoff
+        // Charging thermal cutoff & SoC limit
         ChargingThermalUtils.restore(context)
+        ChargingLimitUtils.restore(context)
         // Clear any stale bypass charging vote on boot
         BypassChargingUtils.reset(context)
     }

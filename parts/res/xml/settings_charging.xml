@@ -5,19 +5,46 @@
 -->
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:title="@string/charging_temp_cutoff_title">
+    android:title="@string/charging_settings_title">
 
-    <ListPreference
-        android:key="charging_temp_cutoff"
-        android:persistent="false"
-        android:title="@string/charging_temp_cutoff_title"
-        android:summary="%s"
-        android:entries="@array/charging_temp_cutoff_entries"
-        android:entryValues="@array/charging_temp_cutoff_values"
-        android:defaultValue="0" />
+    <PreferenceCategory
+        android:title="@string/charging_limit_category_title">
 
-    <com.android.settingslib.widget.FooterPreference
-        android:title="@string/charging_temp_cutoff_footer"
-        android:selectable="false" />
+        <SwitchPreferenceCompat
+            android:key="charging_limit_enabled"
+            android:persistent="false"
+            android:title="@string/charging_limit_enabled_title"
+            android:summary="@string/charging_limit_enabled_summary"
+            android:defaultValue="false" />
+
+        <androidx.preference.SeekBarPreference
+            android:key="charging_limit_percent"
+            android:persistent="false"
+            android:title="@string/charging_limit_percent_title"
+            android:defaultValue="80" />
+
+        <com.android.settingslib.widget.FooterPreference
+            android:title="@string/charging_limit_footer"
+            android:selectable="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/charging_temp_cutoff_title">
+
+        <ListPreference
+            android:key="charging_temp_cutoff"
+            android:persistent="false"
+            android:title="@string/charging_temp_cutoff_title"
+            android:summary="%s"
+            android:entries="@array/charging_temp_cutoff_entries"
+            android:entryValues="@array/charging_temp_cutoff_values"
+            android:defaultValue="0" />
+
+        <com.android.settingslib.widget.FooterPreference
+            android:title="@string/charging_temp_cutoff_footer"
+            android:selectable="false" />
+
+    </PreferenceCategory>
 
 </PreferenceScreen>

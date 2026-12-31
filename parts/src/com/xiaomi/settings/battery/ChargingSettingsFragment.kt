@@ -8,12 +8,20 @@ package com.xiaomi.settings.battery
 import android.os.Bundle
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.SeekBarPreference
+import androidx.preference.SwitchPreferenceCompat
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.xiaomi.settings.R
 
 class ChargingSettingsFragment :
     SettingsBasePreferenceFragment(), Preference.OnPreferenceChangeListener {
 
+    private val limitEnabledPref by lazy {
+        findPreference<SwitchPreferenceCompat>(ChargingLimitUtils.SETTING_ENABLED_KEY)!!
+    }
+    private val limitPercentPref by lazy {
+        findPreference<SeekBarPreference>(ChargingLimitUtils.SETTING_PERCENT_KEY)!!
+    }
     private val cutoffPref by lazy {
         findPreference<ListPreference>(ChargingThermalUtils.SETTING_KEY)!!
     }
@@ -21,17 +29,65 @@ class ChargingSettingsFragment :
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings_charging, rootKey)
 
-        val current = ChargingThermalUtils.getCutoff(requireContext())
+        val ctx = requireContext()
+        val limitSupported = ChargingLimitUtils.isSupported()
+        val limitPercent = ChargingLimitUtils.getLimit(ctx)
+
+        limitEnabledPref.isChecked = ChargingLimitUtils.isEnabled(ctx)
+        limitEnabledPref.isEnabled = limitSupported
+        limitEnabledPref.onPreferenceChangeListener = this
+
+        limitPercentPref.min = ChargingLimitUtils.MIN_PERCENT
+        limitPercentPref.max = ChargingLimitUtils.MAX_PERCENT
+        limitPercentPref.seekBarIncrement = 1
+        limitPercentPref.showSeekBarValue = true
+        limitPercentPref.updatesContinuously = false
+        limitPercentPref.value = limitPercent
+        limitPercentPref.summary = formatLimitSummary(limitPercent)
+        limitPercentPref.isEnabled = limitSupported && limitEnabledPref.isChecked
+        limitPercentPref.onPreferenceChangeListener = this
+
+        val current = ChargingThermalUtils.getCutoff(ctx)
         cutoffPref.value = current.toString()
         cutoffPref.isEnabled = ChargingThermalUtils.isSupported()
         cutoffPref.onPreferenceChangeListener = this
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
-        if (preference == cutoffPref) {
-            val tempC = (newValue as? String)?.toIntOrNull() ?: return false
-            return ChargingThermalUtils.setCutoff(requireContext(), tempC)
+        val ctx = requireContext()
+        return when (preference) {
+            limitEnabledPref -> {
+                val enabled = newValue as? Boolean ?: return false
+                val ok = ChargingLimitUtils.setEnabled(ctx, enabled)
+                if (ok) {
+                    limitPercentPref.isEnabled = enabled && ChargingLimitUtils.isSupported()
+                }
+                ok
+            }
+            limitPercentPref -> {
+                val percent = newValue as? Int ?: return false
+                val ok = ChargingLimitUtils.setLimit(ctx, percent)
+                if (ok) {
+                    val clamped = percent.coerceIn(
+                        ChargingLimitUtils.MIN_PERCENT,
+                        ChargingLimitUtils.MAX_PERCENT,
+                    )
+                    limitPercentPref.summary = formatLimitSummary(clamped)
+                }
+                ok
+            }
+            cutoffPref -> {
+                val tempC = (newValue as? String)?.toIntOrNull() ?: return false
+                ChargingThermalUtils.setCutoff(ctx, tempC)
+            }
+            else -> true
         }
-        return true
     }
+
+    private fun formatLimitSummary(percent: Int): String =
+        getString(
+            R.string.charging_limit_percent_summary,
+            percent,
+            (percent - ChargingLimitUtils.HYSTERESIS_PERCENT).coerceAtLeast(0),
+        )
 }

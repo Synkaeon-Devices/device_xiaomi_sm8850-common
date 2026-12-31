@@ -18,7 +18,7 @@ class ChargingSettingsActivity : CollapsingToolbarBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setTitle(R.string.charging_temp_cutoff_title)
+        setTitle(R.string.charging_settings_title)
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()

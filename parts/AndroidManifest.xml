@@ -117,7 +117,7 @@
             android:name=".battery.ChargingSettingsActivity"
             android:configChanges="orientation|screenSize"
             android:exported="true"
-            android:label="@string/charging_temp_cutoff_title">
+            android:label="@string/charging_settings_title">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
             </intent-filter>
@@ -129,7 +129,7 @@
                 android:value="100" />
             <meta-data
                 android:name="com.android.settings.summary"
-                android:value="@string/charging_temp_cutoff_summary" />
+                android:value="@string/charging_settings_summary" />
         </activity>
     </application>
 </manifest>
