@@ -13,8 +13,6 @@ btfm_slim_codec.ko
 btfmcodec.ko
 btpower.ko
 bwmon.ko
-camcc-chora.ko
-camcc-sm4450.ko
 camera.ko
 cdsprm.ko
 cfg80211.ko
@@ -48,8 +46,6 @@ cpuss_telemetry.ko
 dcc_v2.ko
 ddr_cdev.ko
 debugcc-alor.ko
-debugcc-chora.ko
-debugcc-sm4450.ko
 dmesg_dumper.ko
 drm_display_helper.ko
 dwc3-msm.ko
@@ -71,8 +67,6 @@ governor_msm_adreno_tz.ko
 gpi.ko
 gpio-mi-t1.ko
 gpr_dlkm.ko
-gpucc-chora.ko
-gpucc-sm4450.ko
 gsim.ko
 gunyah_trace.ko
 hdcp_qseecom_dlkm.ko

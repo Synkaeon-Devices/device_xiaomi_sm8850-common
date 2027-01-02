@@ -13,8 +13,6 @@ bwmon.ko
 cambistmclkcc-canoe.ko
 camcc-alor.ko
 camcc-canoe.ko
-camcc-chora.ko
-camcc-sm4450.ko
 cdsprm.ko
 charger_partition.ko
 charger-ulog-glink.ko
@@ -55,13 +53,9 @@ debug_symbol.ko
 debug-regulator.ko
 debugcc-alor.ko
 debugcc-canoe.ko
-debugcc-chora.ko
-debugcc-sm4450.ko
 deferred-free-helper.ko
 dio_dma_mapper.ko
 dispcc-canoe.ko
-dispcc-chora.ko
-dispcc-sm4450.ko
 dmesg_dumper.ko
 drm_display_helper.ko
 dwc3-msm.ko
@@ -72,8 +66,6 @@ f_fs_ipc_log.ko
 fsa4480_i2c.ko
 gcc-alor.ko
 gcc-canoe.ko
-gcc-chora.ko
-gcc-sm4450.ko
 gdsc-regulator.ko
 gh_arm_drv.ko
 gh_ctrl.ko
@@ -96,8 +88,6 @@ governor_msm_adreno_tz.ko
 gpi.ko
 gpio-mi-t1.ko
 gpucc-canoe.ko
-gpucc-chora.ko
-gpucc-sm4450.ko
 gunyah_trace.ko
 hdcp_qseecom_dlkm.ko
 heap_mem_ext_v01.ko
@@ -224,14 +214,10 @@ phy-qcom-eusb2-repeater.ko
 phy-qcom-m31-eusb2.ko
 phy-qcom-qmp-combo.ko
 phy-qcom-ufs-qmp-v4-canoe.ko
-phy-qcom-ufs-qmp-v4-crow.ko
-phy-qcom-ufs-qrbtc-sdm845.ko
 phy-qcom-ufs.ko
 pinctrl-alor.ko
 pinctrl-canoe.ko
-pinctrl-chora.ko
 pinctrl-msm.ko
-pinctrl-ravelin.ko
 pinctrl-spmi-gpio.ko
 pinctrl-spmi-mpp.ko
 platform_mpam.ko
@@ -305,9 +291,7 @@ qcom-vadc-common.ko
 qmi_helpers.ko
 qnoc-alor.ko
 qnoc-canoe.ko
-qnoc-chora.ko
 qnoc-qos.ko
-qnoc-ravelin.ko
 qpace_drv.ko
 qpnp-lcdb-regulator.ko
 qptf.ko
@@ -377,7 +361,6 @@ synx-driver.ko
 sys_pm_vx.ko
 sysmon_subsystem_stats.ko
 tcsrcc-canoe.ko
-tcsrcc-chora.ko
 thermal_config.ko
 thermal_pause.ko
 ucsi_qti_glink.ko
@@ -388,7 +371,6 @@ usb_f_cdev.ko
 usb_f_gsi.ko
 usb_f_qdss.ko
 videocc-canoe.ko
-videocc-chora.ko
 wcd_usbss_i2c.ko
 zram.ko
 zsmalloc.ko
