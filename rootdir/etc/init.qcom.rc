@@ -275,7 +275,8 @@ on post-fs-data
     mkdir /data/vendor/camera/aftersalelog 0770 cameraserver audio
 
     # MIUI ADD: Camera_CameraSkyNet
-    chmod 0666 /dev/camlog
+    chown cameraserver camera /dev/camlog
+    chmod 0660 /dev/camlog
     #END Camera_CameraSkyNet
 
     # MIUI ADD: Performance_UnfairMem
@@ -283,11 +284,14 @@ on post-fs-data
     # END Performance_UnfairMem
 
     # Chmod for used by Camera driver
-    chmod 0666 /dev/camiodev
+    chown cameraserver camera /dev/camiodev
+    chmod 0660 /dev/camiodev
 
     #MIUI ADD:Camera_CamSched
-    chmod 0666 /dev/mi_cam_sched
-    chmod 0666 /sys/devices/virtual/micam/mi_cam_sched/cam_low_demand_idle
+    chown cameraserver camera /dev/mi_cam_sched
+    chmod 0660 /dev/mi_cam_sched
+    chown cameraserver camera /sys/devices/virtual/micam/mi_cam_sched/cam_low_demand_idle
+    chmod 0660 /sys/devices/virtual/micam/mi_cam_sched/cam_low_demand_idle
     #END Camera_CamSched
 
     #Create folder of memory
