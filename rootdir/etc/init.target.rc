@@ -77,34 +77,14 @@ on post-fs
 
 on post-fs-data
     restorecon_recursive /data/vendor/mitee
-    chmod 0666 /dev/migt
-    restorecon /dev/migt
-    chmod 0666 /dev/migt_reset
-    restorecon /dev/migt_reset
-
-    chmod 0666 /dev/metis
-    restorecon /dev/metis
-
     chown root system /sys/class/thermal/thermal_message/boost
     chmod 0664 /sys/class/thermal/thermal_message/boost
     restorecon /sys/class/thermal/thermal_message/boost
 
-    chmod 0666 /dev/metis_link
-    restorecon /dev/metis_link
-
-    chmod 0666 /dev/mi_group
-    restorecon /dev/mi_group
-    chmod 0666 /dev/mi_frameload
-    restorecon /dev/mi_frameload
     chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
     restorecon /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
     chmod 0664 /sys/devices/system/cpu/cpufreq/policy6/scaling_governor
     restorecon /sys/devices/system/cpu/cpufreq/policy6/scaling_governor
-
-    chown root system /dev/xr_perf_actuator
-    chmod 666 /dev/xr_perf_actuator
-    chown root system /dev/xr_fbt
-    chmod 666 /dev/xr_fbt
 
     chown system system /sys/kernel/low_lat_mem/predo
     chmod 0664 /sys/kernel/low_lat_mem/predo
