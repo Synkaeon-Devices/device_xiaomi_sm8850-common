@@ -22,6 +22,9 @@ class ChargingSettingsFragment :
     private val limitPercentPref by lazy {
         findPreference<SeekBarPreference>(ChargingLimitUtils.SETTING_PERCENT_KEY)!!
     }
+    private val cutoffEnabledPref by lazy {
+        findPreference<SwitchPreferenceCompat>(ChargingThermalUtils.ENABLED_KEY)!!
+    }
     private val cutoffPref by lazy {
         findPreference<ListPreference>(ChargingThermalUtils.SETTING_KEY)!!
     }
@@ -54,9 +57,17 @@ class ChargingSettingsFragment :
         }
 
         val current = ChargingThermalUtils.getCutoff(ctx)
-        cutoffPref.value = current.toString()
-        cutoffPref.isEnabled = ChargingThermalUtils.isSupported()
+        cutoffEnabledPref.isEnabled = ChargingThermalUtils.isSupported()
+        cutoffEnabledPref.isChecked = current > 0
+        cutoffEnabledPref.onPreferenceChangeListener = this
+        updateCutoff(current)
         cutoffPref.onPreferenceChangeListener = this
+    }
+
+    private fun updateCutoff(current: Int) {
+        val target = if (current > 0) current else ChargingThermalUtils.DEFAULT_CUTOFF
+        cutoffPref.value = target.toString()
+        cutoffPref.isEnabled = current > 0 && cutoffEnabledPref.isEnabled
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
@@ -85,7 +96,15 @@ class ChargingSettingsFragment :
                 }
                 ok
             }
+            cutoffEnabledPref -> {
+                val enabled = newValue as? Boolean ?: return false
+                val target = if (enabled) ChargingThermalUtils.DEFAULT_CUTOFF else 0
+                if (!ChargingThermalUtils.setCutoff(ctx, target)) return false
+                updateCutoff(target)
+                true
+            }
             cutoffPref -> {
+                if (!cutoffEnabledPref.isChecked) return false
                 val tempC = (newValue as? String)?.toIntOrNull() ?: return false
                 ChargingThermalUtils.setCutoff(ctx, tempC)
             }

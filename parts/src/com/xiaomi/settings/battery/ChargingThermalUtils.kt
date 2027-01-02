@@ -15,6 +15,11 @@ import java.io.IOException
 
 object ChargingThermalUtils {
     private const val TAG = "ChargingThermalUtils"
+    const val ENABLED_KEY = "charging_temp_cutoff_enabled"
+    const val DEFAULT_CUTOFF = 42
+    private val targets = setOf(38, 40, 42, 44, 45)
+
+    // Keep the original setting as the only persisted state. Zero releases the cap.
     const val SETTING_KEY = "charging_temp_cutoff"
     private val SYSFS_NODE = File("/sys/class/xm_power/charger/charger_thermal/charge_temp_cutoff")
 
@@ -48,10 +53,11 @@ object ChargingThermalUtils {
             SETTING_KEY,
             0,
             UserHandle.USER_CURRENT,
-        )
+        ).takeIf { it in targets } ?: 0
     }
 
     fun setCutoff(context: Context, tempC: Int): Boolean {
+        if (tempC != 0 && tempC !in targets) return false
         val written = writeNode(tempC)
         if (written) {
             Settings.System.putIntForUser(

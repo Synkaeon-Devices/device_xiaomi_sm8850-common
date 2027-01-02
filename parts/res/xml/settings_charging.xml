@@ -38,14 +38,21 @@
             android:title="@string/charging_top_speed_title"
             android:summary="@string/charging_top_speed_summary" />
 
+        <SwitchPreferenceCompat
+            android:key="charging_temp_cutoff_enabled"
+            android:persistent="false"
+            android:title="@string/charging_temp_cutoff_summary"
+            android:summaryOff="@string/charging_temp_cutoff_off"
+            android:defaultValue="false" />
+
         <ListPreference
             android:key="charging_temp_cutoff"
             android:persistent="false"
-            android:title="@string/charging_temp_cutoff_title"
+            android:title="@string/charging_temp_cutoff_target"
             android:summary="%s"
             android:entries="@array/charging_temp_cutoff_entries"
             android:entryValues="@array/charging_temp_cutoff_values"
-            android:defaultValue="0" />
+            android:defaultValue="42" />
 
         <com.android.settingslib.widget.FooterPreference
             android:title="@string/charging_temp_cutoff_footer"
