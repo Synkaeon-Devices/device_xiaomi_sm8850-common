@@ -58,8 +58,14 @@ class ThermalSceneService : Service() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_ON -> screenOn = true
                 Intent.ACTION_SCREEN_OFF -> screenOn = false
-                Intent.ACTION_POWER_CONNECTED -> charging = true
-                Intent.ACTION_POWER_DISCONNECTED -> charging = false
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    // MCA reports NOT_CHARGING for either pause, even while still plugged in.
+                    val active = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 &&
+                        intent.getIntExtra(BatteryManager.EXTRA_STATUS, 0) ==
+                            BatteryManager.BATTERY_STATUS_CHARGING
+                    if (charging == active) return
+                    charging = active
+                }
             }
             scheduleApply(0L)
         }
@@ -116,16 +122,13 @@ class ThermalSceneService : Service() {
     private fun register() {
         if (registered) return
         screenOn = power.isInteractive
-        charging = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)?.let { it != 0 } ?: false
         audioMode = audio.mode
         topPackage = queryTopPackage()
 
         val stateFilter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_POWER_CONNECTED)
-            addAction(Intent.ACTION_POWER_DISCONNECTED)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
         }
         registerReceiver(stateReceiver, stateFilter, null, handler, RECEIVER_NOT_EXPORTED)
 
@@ -193,7 +196,7 @@ class ThermalSceneService : Service() {
             AudioManager.MODE_IN_COMMUNICATION,
             AudioManager.MODE_COMMUNICATION_REDIRECT -> return Scene.VIDEOCHAT
         }
-        if (!screenOn) return if (charging && !isBypassChargingActive()) Scene.CHARGE else Scene.NORMAL
+        if (!screenOn) return if (charging) Scene.CHARGE else Scene.NORMAL
         val pkg = topPackage ?: return Scene.NORMAL
         return sceneCache.getOrPut(pkg) { sceneForPackage(pkg) }
     }
@@ -244,29 +247,10 @@ class ThermalSceneService : Service() {
         }
     }
 
-    private fun isBypassChargingActive(): Boolean = try {
-        val node = if (BYPASS_PRIMARY.exists()) BYPASS_PRIMARY else BYPASS_FALLBACK
-        if (!node.exists() || !node.canRead()) {
-            false
-        } else {
-            val results = EFFECTIVE_CLIENT_REGEX.findAll(node.readText())
-                .mapNotNull { it.groupValues[1].toIntOrNull() }
-                .toList()
-            results.isNotEmpty() && results.all { it == 0 }
-        }
-    } catch (e: IOException) {
-        false
-    } catch (e: SecurityException) {
-        false
-    }
-
     companion object {
         private const val TAG = "ThermalScene"
         private const val APP_DEBOUNCE_MS = 1000L
-        private val EFFECTIVE_CLIENT_REGEX = Regex("""eff_client:\S+\s+(-?\d+)""")
         private val SCONFIG = File("/sys/devices/virtual/thermal/thermal_message/sconfig")
-        private val BYPASS_PRIMARY = File("/sys/class/xm_power/charger/charge_interface/charge_enable")
-        private val BYPASS_FALLBACK = File("/sys/devices/platform/soc/soc:mca_charge_interface/charge_enable")
 
         fun start(context: Context) {
             context.startServiceAsUser(Intent(context, ThermalSceneService::class.java),
