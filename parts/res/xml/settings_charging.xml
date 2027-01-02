@@ -32,6 +32,12 @@
     <PreferenceCategory
         android:title="@string/charging_temp_cutoff_title">
 
+        <SwitchPreferenceCompat
+            android:key="charging_top_speed"
+            android:persistent="false"
+            android:title="@string/charging_top_speed_title"
+            android:summary="@string/charging_top_speed_summary" />
+
         <ListPreference
             android:key="charging_temp_cutoff"
             android:persistent="false"

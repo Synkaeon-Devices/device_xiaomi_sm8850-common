@@ -6,6 +6,7 @@
 package com.xiaomi.settings.battery
 
 import android.content.Context
+import android.os.Build
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
@@ -16,6 +17,28 @@ object ChargingThermalUtils {
     private const val TAG = "ChargingThermalUtils"
     const val SETTING_KEY = "charging_temp_cutoff"
     private val SYSFS_NODE = File("/sys/class/xm_power/charger/charger_thermal/charge_temp_cutoff")
+
+    const val SPEED_KEY = "charging_top_speed"
+    private val speedNode = File("/sys/devices/virtual/thermal/thermal_message/charger_temp")
+
+    fun supportsTopSpeed(): Boolean = Build.DEVICE == "myron" && speedNode.canWrite()
+
+    fun isTopSpeedEnabled(context: Context): Boolean =
+        context.getSharedPreferences(TAG, Context.MODE_PRIVATE).getBoolean(SPEED_KEY, false)
+
+    fun setTopSpeed(context: Context, enabled: Boolean): Boolean {
+        if (!supportsTopSpeed()) return false
+        // mi_thermald uses 6–8 for the highest skin temperature profile.
+        try {
+            speedNode.writeText(if (enabled) "6" else "0")
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to set charging speed", e)
+            return false
+        }
+        context.getSharedPreferences(TAG, Context.MODE_PRIVATE)
+            .edit().putBoolean(SPEED_KEY, enabled).apply()
+        return true
+    }
 
     fun isSupported(): Boolean = SYSFS_NODE.exists() && SYSFS_NODE.canWrite()
 
@@ -42,6 +65,7 @@ object ChargingThermalUtils {
     }
 
     fun restore(context: Context) {
+        if (isTopSpeedEnabled(context)) setTopSpeed(context, true)
         if (!SYSFS_NODE.exists()) return
         val saved = getCutoff(context)
         if (saved > 0) {

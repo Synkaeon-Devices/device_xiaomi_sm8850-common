@@ -47,6 +47,12 @@ class ChargingSettingsFragment :
         limitPercentPref.isEnabled = limitSupported && limitEnabledPref.isChecked
         limitPercentPref.onPreferenceChangeListener = this
 
+        findPreference<SwitchPreferenceCompat>(ChargingThermalUtils.SPEED_KEY)?.apply {
+            isVisible = ChargingThermalUtils.supportsTopSpeed()
+            isChecked = ChargingThermalUtils.isTopSpeedEnabled(ctx)
+            onPreferenceChangeListener = this@ChargingSettingsFragment
+        }
+
         val current = ChargingThermalUtils.getCutoff(ctx)
         cutoffPref.value = current.toString()
         cutoffPref.isEnabled = ChargingThermalUtils.isSupported()
@@ -55,6 +61,9 @@ class ChargingSettingsFragment :
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
         val ctx = requireContext()
+        if (preference.key == ChargingThermalUtils.SPEED_KEY) {
+            return ChargingThermalUtils.setTopSpeed(ctx, newValue as? Boolean ?: return false)
+        }
         return when (preference) {
             limitEnabledPref -> {
                 val enabled = newValue as? Boolean ?: return false
