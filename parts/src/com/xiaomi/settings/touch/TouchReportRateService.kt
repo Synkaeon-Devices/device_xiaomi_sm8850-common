@@ -62,7 +62,9 @@ class TouchReportRateService : Service() {
             object : ContentObserver(handler) {
                 override fun onChange(selfChange: Boolean) {
                     if (DEBUG) Log.d(TAG, "SettingObserver: onChange")
-                    applyReportRate(this@TouchReportRateService)
+                    retryCount = 0
+                    handler.removeCallbacks(applyRunnable)
+                    applyRunnable.run()
                 }
             }
         contentResolver.registerContentObserver(
@@ -125,12 +127,15 @@ class TouchReportRateService : Service() {
                 )
             if (DEBUG) Log.d(TAG, "applyReportRate: $value")
 
+            // Always issue both calls, even if the first one fails
             return if (value == 1) {
-                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 1) &&
-                    TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 1)
+                val game = TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 1)
+                val active = TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 1)
+                game && active
             } else {
-                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 0) &&
-                    TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 0)
+                val active = TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 0)
+                val game = TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 0)
+                active && game
             }
         }
 
