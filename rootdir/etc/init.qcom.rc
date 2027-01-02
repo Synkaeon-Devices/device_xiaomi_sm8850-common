@@ -291,9 +291,9 @@ on post-fs-data
     mkdir /data/vendor/qtee 0770 system system
 
     #Create folder of camera
-    mkdir /data/vendor/camera 0777 camera camera
-    mkdir /data/vendor/camera/offlinelog 0777 cameraserver audio
-    mkdir /data/vendor/camera/aftersalelog 0777 cameraserver audio
+    mkdir /data/vendor/camera 0770 camera camera
+    mkdir /data/vendor/camera/offlinelog 0770 cameraserver audio
+    mkdir /data/vendor/camera/aftersalelog 0770 cameraserver audio
 
     # MIUI ADD: Camera_CameraSkyNet
     chmod 0666 /dev/camlog
@@ -395,7 +395,7 @@ on post-fs-data
     chmod 2770 /data/vendor/perfd
     rm /data/vendor/perfd/default_values
 
-    mkdir /data/vendor/secure_element 0777 system system
+    mkdir /data/vendor/secure_element 0770 system system
 
     mkdir /data/vendor/nfc 0770 nfc nfc
 
