@@ -9,13 +9,18 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.xiaomi.settings.R
+import com.xiaomi.settings.battery.BypassChargingUtils.Availability
 
 class BypassChargingTileService : TileService() {
 
     private var receiverRegistered = false
+    private val voteListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        updateTile()
+    }
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             updateTile()
@@ -30,16 +35,15 @@ class BypassChargingTileService : TileService() {
                 IntentFilter(Intent.ACTION_BATTERY_CHANGED),
                 Context.RECEIVER_NOT_EXPORTED,
             )
+            BypassChargingUtils.prefs(this).registerOnSharedPreferenceChangeListener(voteListener)
             receiverRegistered = true
-        }
-        if (!BypassChargingUtils.isChargerConnected(this)) {
-            BypassChargingUtils.disableIfActive(this, "charger disconnected")
         }
         updateTile()
     }
 
     override fun onStopListening() {
         if (receiverRegistered) {
+            BypassChargingUtils.prefs(this).unregisterOnSharedPreferenceChangeListener(voteListener)
             unregisterReceiver(batteryReceiver)
             receiverRegistered = false
         }
@@ -48,29 +52,11 @@ class BypassChargingTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        if (!BypassChargingUtils.isSupported()) {
-            renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_unavailable)
-            return
-        }
-
         if (BypassChargingUtils.isBypassEnabled(this)) {
-            BypassChargingUtils.setBypassEnabled(this, false)
-            updateTile()
-            return
+            BypassChargingUtils.disableIfActive(this, "tile")
+        } else {
+            BypassChargingUtils.enable(this)
         }
-
-        if (!BypassChargingUtils.isChargerConnected(this)) {
-            renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_plug_in)
-            return
-        }
-
-        val batteryLevel = BypassChargingUtils.getBatteryLevel(this)
-        if (batteryLevel in 0 until BypassChargingUtils.MIN_BATTERY_LEVEL) {
-            renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_low_battery)
-            return
-        }
-
-        BypassChargingUtils.setBypassEnabled(this, true)
         updateTile()
     }
 
@@ -79,29 +65,16 @@ class BypassChargingTileService : TileService() {
             renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_unavailable)
             return
         }
-
-        val batteryLevel = BypassChargingUtils.getBatteryLevel(this)
         if (BypassChargingUtils.isBypassEnabled(this)) {
-            if (batteryLevel in 0 until BypassChargingUtils.MIN_BATTERY_LEVEL) {
-                BypassChargingUtils.disableIfActive(this, "battery level $batteryLevel% < ${BypassChargingUtils.MIN_BATTERY_LEVEL}%")
-                renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_low_battery)
-                return
-            }
             renderTile(Tile.STATE_ACTIVE, R.string.bypass_charging_on)
             return
         }
-
-        if (!BypassChargingUtils.isChargerConnected(this)) {
-            renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_plug_in)
-            return
+        when (BypassChargingUtils.availability(this)) {
+            Availability.READY -> renderTile(Tile.STATE_INACTIVE, R.string.bypass_charging_off)
+            Availability.UNPLUGGED -> renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_plug_in)
+            Availability.LOW -> renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_low_battery)
+            Availability.UNKNOWN -> renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_unavailable)
         }
-
-        if (batteryLevel in 0 until BypassChargingUtils.MIN_BATTERY_LEVEL) {
-            renderTile(Tile.STATE_UNAVAILABLE, R.string.bypass_charging_low_battery)
-            return
-        }
-
-        renderTile(Tile.STATE_INACTIVE, R.string.bypass_charging_off)
     }
 
     private fun renderTile(state: Int, subtitleRes: Int) {

@@ -144,7 +144,7 @@
     <string name="bypass_charging_tile_label">Bypass charging</string>
     <string name="bypass_charging_on">On</string>
     <string name="bypass_charging_off">Off</string>
-    <string name="bypass_charging_plug_in">Plug in charger</string>
+    <string name="bypass_charging_plug_in">Connect a wired charger</string>
     <string name="bypass_charging_low_battery">Battery too low</string>
     <string name="bypass_charging_unavailable">Unavailable</string>
 </resources>
