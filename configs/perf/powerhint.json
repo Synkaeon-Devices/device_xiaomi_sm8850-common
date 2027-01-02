@@ -96,11 +96,11 @@
       "Name": "sysDevicesSystemCpuBusDcvsLlcc310b7400QcomBwmonLlccPrimeMinFreq",
       "Path": "/sys/devices/system/cpu/bus_dcvs/LLCC/310b7400.qcom,bwmon-llcc-prime/min_freq",
       "Values": [
-        "282000",
+        "1350000",
         "350000",
-        "1350000"
+        "282000"
       ],
-      "DefaultIndex": 0,
+      "DefaultIndex": 2,
       "ResetOnInit": true
     },
     {
@@ -168,19 +168,19 @@
       "Name": "sysKernelMsmPerformanceParametersCpuMinFreq",
       "Path": "/sys/kernel/msm_performance/parameters/cpu_min_freq",
       "Values": [
-        "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0",
+        "0:3302400 1:3302400 2:3302400 3:3302400 4:3302400 5:3302400 6:4070400 7:4070400",
         "0:2745600 1:2745600 2:2745600 3:2745600 4:2745600 5:2745600 6:3974400 7:3974400",
-        "0:3302400 1:3302400 2:3302400 3:3302400 4:3302400 5:3302400 6:4070400 7:4070400"
+        "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0"
       ],
-      "DefaultIndex": 0,
+      "DefaultIndex": 2,
       "ResetOnInit": true
     },
     {
       "Name": "sysDevicesSystemCpuBusDcvsLlcc310b7400QcomBwmonLlccPrimeMaxFreq",
       "Path": "/sys/devices/system/cpu/bus_dcvs/LLCC/310b7400.qcom,bwmon-llcc-prime/max_freq",
       "Values": [
-        "806000",
-        "1350000"
+        "1350000",
+        "806000"
       ],
       "DefaultIndex": 1,
       "ResetOnInit": true
@@ -610,7 +610,7 @@
     {
       "PowerHint": "INTERACTION",
       "Node": "sysDevicesSystemCpuCpu6CoreCtlMinCpus",
-      "Value": "2",
+      "Value": "0",
       "Duration": 0
     },
     {
@@ -634,7 +634,7 @@
     {
       "PowerHint": "INTERACTION",
       "Node": "procSysWaltCluster0SchedBackgroundUpdownmigrate",
-      "Value": "35 10",
+      "Value": "95 85",
       "Duration": 0
     },
     {
