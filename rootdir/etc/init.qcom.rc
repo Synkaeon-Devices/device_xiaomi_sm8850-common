@@ -111,8 +111,8 @@ on early-boot
     exec u:r:vendor_qti_init_shell:s0 -- /vendor/bin/init.qcom.early_boot.sh
     setprop ro.sf.lcd_density ${vendor.display.lcd_density}
     setprop ro.sf.lcd_sec_density ${vendor.display.lcd_sec_density}
-    mkdir /data/vendor/modem 0777 root root
-    mkdir /data/vendor/modem/diag_logs 0777 root root
+    mkdir /data/vendor/modem 0770 root root
+    mkdir /data/vendor/modem/diag_logs 0770 root root
 
     chown system system /mnt/vendor/persist/data/pfm/licenses
     chmod 0775 /mnt/vendor/persist/data/pfm/licenses
@@ -312,8 +312,8 @@ on post-fs-data
     #END Camera_CamSched
 
     #Create folder of memory
-    mkdir /data/vendor/memory 0777 system system
-    mkdir /data/vendor/memory/error_history 0777 system system
+    mkdir /data/vendor/memory 0770 system system
+    mkdir /data/vendor/memory/error_history 0770 system system
 
     #Create directory for tftp
     mkdir /data/vendor/tombstones 0771 system system
