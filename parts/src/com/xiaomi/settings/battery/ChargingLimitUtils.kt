@@ -16,7 +16,7 @@ import java.io.IOException
  * Controls Xiaomi's native kernel SoC charging limit (SMART_CHG_ENDURANCE_PRO)
  * via /sys/class/xm_power/charger/smart_charge/smart_chg.
  *
- * Using SMART_CHG_ENDURANCE_PRO runs the limit loop in kernel space (1s work),
+ * Using SMART_CHG_ENDURANCE_PRO runs the limit loop in kernel space (5s work),
  * handles wired buck/quickchg and wireless chargers together, survives doze,
  * uses a separate "soc_limit" voter from bypass charging ("bypass"), and has
  * higher priority than smart_night. Hysteresis is fixed at 5% in the driver
