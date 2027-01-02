@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.UserHandle
 import android.service.quicksettings.TileService
 import android.util.Log
 import java.io.File
@@ -25,6 +26,9 @@ object BypassChargingUtils {
     private const val CMD_BYPASS_OFF = "$VOTER_CLIENT all 1"
 
     const val MIN_BATTERY_LEVEL = 10
+
+    private val THERMAL_SCENE_SERVICE =
+        ComponentName("com.xiaomi.thermalscene", "com.xiaomi.thermalscene.ThermalSceneService")
 
     private val PRIMARY_NODE = File("/sys/class/xm_power/charger/charge_interface/charge_enable")
     private val FALLBACK_NODE = File("/sys/devices/platform/soc/soc:mca_charge_interface/charge_enable")
@@ -64,6 +68,15 @@ object BypassChargingUtils {
         return true
     }
 
+    fun restoreBatteryMonitor(context: Context) {
+        if (!isBypassEnabled(context)) return
+        if (isChargerConnected(context)) {
+            startBatteryMonitor(context)
+        } else {
+            reset(context)
+        }
+    }
+
     fun isChargerConnected(context: Context): Boolean {
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val plugged = intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
@@ -87,6 +100,7 @@ object BypassChargingUtils {
         } else {
             stopBatteryMonitor()
         }
+        refreshThermalScene(context)
         return true
     }
 
@@ -100,11 +114,23 @@ object BypassChargingUtils {
     }
 
     fun reset(context: Context) {
+        if (!writeVote(false) && prefs(context).getBoolean(KEY_ENABLED, false)) {
+            startBatteryMonitor(context)
+            return
+        }
         stopBatteryMonitor()
         prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
-        if (isSupported()) {
-            writeVote(false)
-        }
+        refreshThermalScene(context)
+    }
+
+    /* ThermalSceneService re-evaluates the scene in onStartCommand() */
+    private fun refreshThermalScene(context: Context) {
+        runCatching {
+            context.startServiceAsUser(
+                Intent().setComponent(THERMAL_SCENE_SERVICE),
+                UserHandle.SYSTEM,
+            )
+        }.onFailure { Log.w(TAG, "Failed to refresh the thermal scene", it) }
     }
 
     @Synchronized
