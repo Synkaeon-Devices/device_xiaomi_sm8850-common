@@ -12,8 +12,6 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
-import android.os.Process
-import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import java.io.File
@@ -55,7 +53,7 @@ object BypassChargingUtils {
         context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     )
 
-    fun isSupported() = Process.myUserHandle() == UserHandle.SYSTEM && node.canWrite()
+    fun isSupported() = ChargingControl.isOwner && node.canWrite()
 
     internal fun prefs(context: Context) =
         context.getSharedPreferences("bypass_charging", Context.MODE_PRIVATE)
@@ -108,7 +106,7 @@ object BypassChargingUtils {
     }
 
     fun disableIfActive(context: Context, reason: String) {
-        if (Process.myUserHandle() != UserHandle.SYSTEM || !isBypassEnabled(context)) return
+        if (!ChargingControl.isOwner || !isBypassEnabled(context)) return
         val app = context.applicationContext
         retry?.let { main.removeCallbacks(it) }
         retry = null

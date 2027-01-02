@@ -7,11 +7,8 @@ package com.xiaomi.settings.battery
 
 import android.content.Context
 import android.os.Build
-import android.os.UserHandle
 import android.provider.Settings
-import android.util.Log
 import java.io.File
-import java.io.IOException
 
 object ChargingThermalUtils {
     private const val TAG = "ChargingThermalUtils"
@@ -26,7 +23,8 @@ object ChargingThermalUtils {
     const val SPEED_KEY = "charging_top_speed"
     private val speedNode = File("/sys/devices/virtual/thermal/thermal_message/charger_temp")
 
-    fun supportsTopSpeed(): Boolean = Build.DEVICE == "myron" && speedNode.canWrite()
+    fun supportsTopSpeed() =
+        ChargingControl.isOwner && Build.DEVICE == "myron" && speedNode.canWrite()
 
     fun isTopSpeedEnabled(context: Context): Boolean =
         context.getSharedPreferences(TAG, Context.MODE_PRIVATE).getBoolean(SPEED_KEY, false)
@@ -34,59 +32,33 @@ object ChargingThermalUtils {
     fun setTopSpeed(context: Context, enabled: Boolean): Boolean {
         if (!supportsTopSpeed()) return false
         // mi_thermald uses 6–8 for the highest skin temperature profile.
-        try {
-            speedNode.writeText(if (enabled) "6" else "0")
-        } catch (e: IOException) {
-            Log.e(TAG, "Failed to set charging speed", e)
-            return false
-        }
+        if (!ChargingControl.write(speedNode, if (enabled) 6 else 0)) return false
         context.getSharedPreferences(TAG, Context.MODE_PRIVATE)
             .edit().putBoolean(SPEED_KEY, enabled).apply()
         return true
     }
 
-    fun isSupported(): Boolean = SYSFS_NODE.exists() && SYSFS_NODE.canWrite()
+    fun isSupported() = ChargingControl.isOwner && SYSFS_NODE.canWrite()
 
-    fun getCutoff(context: Context): Int {
-        return Settings.System.getIntForUser(
-            context.contentResolver,
-            SETTING_KEY,
-            0,
-            UserHandle.USER_CURRENT,
-        ).takeIf { it in targets } ?: 0
-    }
+    fun getCutoff(context: Context) =
+        Settings.System.getInt(context.contentResolver, SETTING_KEY, 0)
+            .takeIf { it in targets } ?: 0
 
     fun setCutoff(context: Context, tempC: Int): Boolean {
         if (tempC != 0 && tempC !in targets) return false
-        val written = writeNode(tempC)
-        if (written) {
-            Settings.System.putIntForUser(
-                context.contentResolver,
-                SETTING_KEY,
-                tempC,
-                UserHandle.USER_CURRENT,
-            )
-        }
-        return written
+        val previous = getCutoff(context)
+        return ChargingControl.update(
+            context, SETTING_KEY, tempC,
+            apply = { ChargingControl.write(SYSFS_NODE, tempC) },
+            rollback = { ChargingControl.write(SYSFS_NODE, previous) },
+        )
     }
 
-    fun restore(context: Context) {
-        if (isTopSpeedEnabled(context)) setTopSpeed(context, true)
-        if (!SYSFS_NODE.exists()) return
+    fun restoreCutoff(context: Context): Boolean {
         val saved = getCutoff(context)
-        if (saved > 0) {
-            Log.i(TAG, "Restoring charging cutoff temperature: $saved C")
-            writeNode(saved)
-        }
+        return saved == 0 || ChargingControl.write(SYSFS_NODE, saved)
     }
 
-    private fun writeNode(tempC: Int): Boolean {
-        return try {
-            SYSFS_NODE.writeText(tempC.toString())
-            true
-        } catch (e: IOException) {
-            Log.e(TAG, "Failed to write $SYSFS_NODE=$tempC", e)
-            false
-        }
-    }
+    fun restoreSpeed(context: Context) =
+        Build.DEVICE != "myron" || !isTopSpeedEnabled(context) || ChargingControl.write(speedNode, 6)
 }

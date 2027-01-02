@@ -6,11 +6,8 @@
 package com.xiaomi.settings.battery
 
 import android.content.Context
-import android.os.UserHandle
 import android.provider.Settings
-import android.util.Log
 import java.io.File
-import java.io.IOException
 
 /**
  * Controls Xiaomi's native kernel SoC charging limit (SMART_CHG_ENDURANCE_PRO)
@@ -23,7 +20,6 @@ import java.io.IOException
  * (SMART_CHG_SOCLMT_CANCEL_DEFAULT).
  */
 object ChargingLimitUtils {
-    private const val TAG = "ChargingLimitUtils"
     const val SETTING_ENABLED_KEY = "charging_limit_enabled"
     const val SETTING_PERCENT_KEY = "charging_limit_percent"
 
@@ -41,80 +37,44 @@ object ChargingLimitUtils {
 
     private val SYSFS_NODE = File("/sys/class/xm_power/charger/smart_charge/smart_chg")
 
-    fun isSupported(): Boolean = SYSFS_NODE.exists() && SYSFS_NODE.canWrite()
+    fun isSupported() = ChargingControl.isOwner && SYSFS_NODE.canWrite()
 
-    fun isEnabled(context: Context): Boolean {
-        return Settings.System.getIntForUser(
-            context.contentResolver,
-            SETTING_ENABLED_KEY,
-            0,
-            UserHandle.USER_CURRENT,
-        ) != 0
-    }
+    fun isEnabled(context: Context) =
+        Settings.System.getInt(context.contentResolver, SETTING_ENABLED_KEY, 0) == 1
 
-    fun getLimit(context: Context): Int {
-        return Settings.System.getIntForUser(
-            context.contentResolver,
-            SETTING_PERCENT_KEY,
-            DEFAULT_PERCENT,
-            UserHandle.USER_CURRENT,
-        ).coerceIn(MIN_PERCENT, MAX_PERCENT)
-    }
+    fun getLimit(context: Context) =
+        Settings.System.getInt(context.contentResolver, SETTING_PERCENT_KEY, DEFAULT_PERCENT)
+            .coerceIn(MIN_PERCENT, MAX_PERCENT)
 
     fun setEnabled(context: Context, enabled: Boolean): Boolean {
         val percent = getLimit(context)
-        val written = writeNode(encodeCommand(enabled, percent))
-        if (written) {
-            Settings.System.putIntForUser(
-                context.contentResolver,
-                SETTING_ENABLED_KEY,
-                if (enabled) 1 else 0,
-                UserHandle.USER_CURRENT,
-            )
-            Log.i(TAG, "Charging limit ${if (enabled) "enabled at $percent%" else "disabled"}")
-        }
-        return written
+        val previous = isEnabled(context)
+        return ChargingControl.update(
+            context, SETTING_ENABLED_KEY, if (enabled) 1 else 0,
+            apply = { writeLimit(enabled, percent) },
+            rollback = { writeLimit(previous, percent) },
+        )
     }
 
     fun setLimit(context: Context, percent: Int): Boolean {
         val clamped = percent.coerceIn(MIN_PERCENT, MAX_PERCENT)
-        if (isEnabled(context)) {
-            if (!writeNode(encodeCommand(true, clamped))) {
-                return false
-            }
-            Log.i(TAG, "Updated active charging limit to $clamped%")
-        }
-        Settings.System.putIntForUser(
-            context.contentResolver,
-            SETTING_PERCENT_KEY,
-            clamped,
-            UserHandle.USER_CURRENT,
+        val active = isEnabled(context)
+        val previous = getLimit(context)
+        return ChargingControl.update(
+            context, SETTING_PERCENT_KEY, clamped,
+            apply = { !active || writeLimit(true, clamped) },
+            rollback = { if (active) writeLimit(true, previous) },
         )
-        return true
     }
 
-    fun restore(context: Context) {
-        if (!SYSFS_NODE.exists()) return
-        if (isEnabled(context)) {
-            val percent = getLimit(context)
-            Log.i(TAG, "Restoring charging limit: $percent%")
-            writeNode(encodeCommand(true, percent))
-        }
-    }
+    fun restore(context: Context) = !isEnabled(context) || writeLimit(true, getLimit(context))
+
+    private fun writeLimit(enabled: Boolean, percent: Int) =
+        ChargingControl.write(SYSFS_NODE, encodeCommand(enabled, percent))
 
     internal fun encodeCommand(enabled: Boolean, percent: Int): Int {
         if (!enabled) return FUNC_ENDURANCE_PRO
         val clamped = percent.coerceIn(MIN_PERCENT, MAX_PERCENT)
         return (clamped shl 16) or FUNC_ENDURANCE_PRO or ENABLE_BIT
-    }
-
-    private fun writeNode(value: Int): Boolean {
-        return try {
-            SYSFS_NODE.writeText(value.toString())
-            true
-        } catch (e: IOException) {
-            Log.e(TAG, "Failed to write $SYSFS_NODE=$value (0x${value.toString(16)})", e)
-            false
-        }
     }
 }

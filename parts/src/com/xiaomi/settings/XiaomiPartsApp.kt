@@ -5,14 +5,13 @@
 package com.xiaomi.settings
 
 import android.app.Application
-import android.os.Process
-import android.os.UserHandle
 import com.xiaomi.settings.battery.BypassChargingUtils
+import com.xiaomi.settings.battery.ChargingControl
 
 class XiaomiPartsApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        if (Process.myUserHandle() == UserHandle.SYSTEM) {
+        if (ChargingControl.isOwner) {
             BypassChargingUtils.restoreBatteryMonitor(this)
         }
     }
